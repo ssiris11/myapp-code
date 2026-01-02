@@ -24,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      ACR_NAME: myacrname                # change later
-      ACR_LOGIN_SERVER: myacrname.azurecr.io
+      ACR_NAME: bbapp                # change later
+      ACR_LOGIN_SERVER: bbapp.azurecr.io
       IMAGE_NAME: python-app
       TAG: ${{ github.sha }}
 
