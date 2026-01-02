@@ -9,6 +9,12 @@ on:
         options: [dev, uat, prod]
         required: true
 
+env:
+  ACR_NAME: bpapp
+  ACR_LOGIN_SERVER: bbapp.azurecr.io
+  IMAGE_NAME: python-app
+  TAG: ${{ github.sha }}
+
 permissions:
   id-token: write
   contents: read
