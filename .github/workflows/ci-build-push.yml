@@ -1,0 +1,51 @@
+name: CI - Build Python App Image (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Select the deployment environment'
+        type: choice
+        options: [dev, uat, prod]
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      ACR_NAME: myacrname                # change later
+      ACR_LOGIN_SERVER: myacrname.azurecr.io
+      IMAGE_NAME: python-app
+      TAG: ${{ github.sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name $ACR_NAME
+
+      - name: Build image
+        run: |
+          docker build -t $ACR_LOGIN_SERVER/$IMAGE_NAME:${TAG} .
+
+      - name: Push image
+        run: |
+          docker push $ACR_LOGIN_SERVER/$IMAGE_NAME:${TAG}
+
+      - name: Print image tag
+        run: |
+          echo "Image pushed:"
+          echo "$ACR_LOGIN_SERVER/$IMAGE_NAME:${TAG}"
